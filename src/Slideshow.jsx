@@ -186,9 +186,10 @@ function Slideshow() {
         )}
       </div>
       <div className="painting-info">
-        <h2>{currentImage.title}</h2>
-        <p>{currentImage.artist}</p>
-        {currentImage.date && <p className="date">{currentImage.date}</p>}
+        <p>
+          {currentImage.title} | {currentImage.artist}
+          {currentImage.date && ` | ${currentImage.date}`}
+        </p>
       </div>
     </div>
   )

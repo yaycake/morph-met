@@ -74,34 +74,25 @@
 
 .painting-info {
   position: absolute;
-  bottom: 3rem;
+  bottom: 2rem;
   left: 50%;
   transform: translateX(-50%);
   text-align: center;
   color: #ffffff;
-  background-color: rgba(0, 0, 0, 0.7);
-  padding: 1.5rem 3rem;
-  border-radius: 8px;
+  background-color: transparent;
+  padding: 0;
   z-index: 10;
-  max-width: 80%;
-}
-
-.painting-info h2 {
-  font-family: 'Playfair Display', 'Georgia', 'Times New Roman', serif;
-  font-size: 1.8rem;
-  font-weight: 400;
-  margin: 0 0 0.5rem 0;
+  max-width: 90%;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
 }
 
 .painting-info p {
-  margin: 0.3rem 0;
-  font-size: 1rem;
-  opacity: 0.9;
-}
-
-.painting-info .date {
-  font-size: 0.9rem;
-  opacity: 0.7;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 400;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .loading {
