@@ -47,10 +47,6 @@
 }
 
 .painting-image {
-  position: absolute;
-  max-width: 90vw;
-  max-height: 85vh;
-  object-fit: contain;
   transition: opacity 1s ease-in-out;
 }
 
