@@ -10,7 +10,7 @@ function Slideshow() {
   const [isPaused, setIsPaused] = useState(false)
   const [imageDisplayTime, setImageDisplayTime] = useState(null)
 
-  const MIN_DISPLAY_TIME = 4000 // Minimum time each image is displayed (4 seconds)
+  const DISPLAY_DURATION = 5000 // Fixed time each image is displayed (5 seconds)
 
   // Fetch initial list of painting IDs
   useEffect(() => {
@@ -114,42 +114,58 @@ function Slideshow() {
   useEffect(() => {
     if (!currentImage || isPaused || !imageDisplayTime) return
 
-    const advanceSlideshow = async () => {
+    let nextPaintingReady = null
+    let cancelled = false
+
+    // Start preloading the next image early
+    const preloadNext = async () => {
       const painting = await fetchRandomPainting()
-      if (painting) {
+      if (painting && !cancelled) {
         try {
-          // Preload the next image before transitioning
           await preloadImage(painting.url)
-
-          // Calculate how much time has elapsed since current image was displayed
-          const elapsedTime = Date.now() - imageDisplayTime
-          const remainingTime = Math.max(0, MIN_DISPLAY_TIME - elapsedTime)
-
-          // Wait for the remaining time if needed to ensure minimum display time
-          setTimeout(() => {
-            // Only start transition once image is loaded and minimum time has passed
-            setNextImage(painting)
-            setIsTransitioning(true)
-
-            setTimeout(() => {
-              setCurrentImage(painting)
-              setNextImage(null)
-              setIsTransitioning(false)
-              setImageDisplayTime(Date.now())
-            }, 1000)
-          }, remainingTime)
+          nextPaintingReady = painting
         } catch (error) {
-          console.error('Error loading next image:', error)
-          // If this image fails to load, try again after a delay
-          setTimeout(advanceSlideshow, 1000)
+          console.error('Error preloading image:', error)
         }
       }
     }
 
-    // Start trying to load the next image a bit before the minimum display time
-    const timeout = setTimeout(advanceSlideshow, MIN_DISPLAY_TIME - 500)
+    // Start preloading 2 seconds before transition
+    const preloadTimeout = setTimeout(preloadNext, DISPLAY_DURATION - 2000)
 
-    return () => clearTimeout(timeout)
+    // Transition at exactly DISPLAY_DURATION
+    const transitionTimeout = setTimeout(() => {
+      if (cancelled) return
+
+      const doTransition = () => {
+        if (nextPaintingReady) {
+          setNextImage(nextPaintingReady)
+          setIsTransitioning(true)
+
+          setTimeout(() => {
+            if (!cancelled) {
+              setCurrentImage(nextPaintingReady)
+              setNextImage(null)
+              setIsTransitioning(false)
+              setImageDisplayTime(Date.now())
+            }
+          }, 1000)
+        } else {
+          // If image isn't ready yet, wait a bit and try again
+          setTimeout(() => {
+            if (!cancelled) doTransition()
+          }, 100)
+        }
+      }
+
+      doTransition()
+    }, DISPLAY_DURATION)
+
+    return () => {
+      cancelled = true
+      clearTimeout(preloadTimeout)
+      clearTimeout(transitionTimeout)
+    }
   }, [currentImage, paintingIds, usedIds, isPaused, imageDisplayTime])
 
   if (!currentImage) {
